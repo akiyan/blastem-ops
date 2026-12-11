@@ -241,11 +241,20 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 - GDB の命令境界で止まっている間も、制御ソケットの `ram_read` を使える
 - 詳細: [停止の種類と GDB 実行の中断](docs/features/stops.md)
 
+### 15. リセット中の Z80 のバス（実機に合わせる）
+
+`z80_to_x86.c`、`z80_util.c`
+
+- Z80 にリセットをかけると、それまで 68000 に渡していたバスを返したものとして扱う（`busack` を 0 にする）。Z80 はリセット中に /BUSACK を含む制御出力を非アクティブにするので、実機では 68000 から Z80 RAM と YM2612（0xA00000〜0xA0FFFF）に書いても届かず、読むとオープンバスになり、BUSREQ（0xA11100）のビット0は1（渡していない）と読める。リセットを解くと、出したままのバス要求にまた応える（これまでどおり）
+- それまでは、バスを渡したあとにリセットをかけても渡したままで、リセット中の書き込みが通っていた。メガCDのソフトで、リセット中に Z80 のプログラムを書いていたため実機では曲が鳴らないものが、BlastEm では鳴っていた（2026-12-11）。Mednafen（Genesis Plus 系）は、バス要求とリセットの解除の両方があるときだけ 68000 に Z80 側を開く
+- fixture は Z80 を動かす前に、バスを取って Z80 RAM 0x1F00 に 0xA5 を書き、リセットをかけて 0x5A を書き、そのときの BUSREQ を読む。`test_control_v2.py` は 0x1F00 が 0xA5 のままで、BUSREQ が1だったことを確かめる
+- 詳細: [Z80 の観測](docs/features/z80.md#リセット中のバス)
+
 ## 独自変更（MCP サーバー）
 
 `mcp/`（Go、MCP stdio）
 
-### 15. セッション・入力・観測・68000 デバッグ
+### 16. セッション・入力・観測・68000 デバッグ
 
 - 管理対象の BlastEM を1つ起動・確認・停止する: `blastem_start`、`blastem_status`、`blastem_stop`
 - パッド入力: `button_down`、`button_up`、`release_all_buttons`
@@ -258,7 +267,7 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
   - `breakpoint_set`、`breakpoint_remove`、`cpu_step`、`cpu_continue`
 - 配布可能な自作 MD fixture ROM（ソースからビルド）: `mcp/testdata/fixture/`（[内容](docs/fixture.md)）
 
-### 16. 本体 v2 機能の公開
+### 17. 本体 v2 機能の公開
 
 - `blastem_start.save_dir`
   - 起動前に capability を確認し、保存 profile を OS のファイルロックで排他する。symlink 経由の二重起動も拒否する
@@ -290,7 +299,7 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 - `tools/akiyan-check.sh` で、本体のビルド、Go の gofmt・vet・race 試験、fixture の生成・検査、本体の Python 試験、MCP の統合試験を順に実行する
 - 本体の Python 試験
   - `test_paths.py`: 保存先の環境変数
-  - `test_control_v2.py`: v2 プロトコル・保存・停止中撮影・フレーム制御・録音・速度・RAM・フレームごとの記録・VDP ダンプ・走査線単位の記録・Z80・状態保存とリセット
+  - `test_control_v2.py`: v2 プロトコル・保存・停止中撮影・フレーム制御・録音・速度・RAM・フレームごとの記録・VDP ダンプ・走査線単位の記録・Z80（リセット中のバスを含む）・状態保存とリセット
   - `test_wave_writer.py`: WAV writer
   - `test_offline_recording.py`: ヘッドレス録画、MP4 結合、音源別録音と書き込みログ
 - MCP の統合試験は Xvfb 上の fixture で、入力・画像・VDP・GDB・保存・フレーム操作・録音・RAM・値の記録・表示内容・走査線単位の記録・Z80・状態保存と入力列・GDB 実行の中断を確認する
@@ -314,4 +323,5 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 - [メガCDのヘッドレス録画](releases/2026-11-23-sega-cd-recording.md)
 - [停止中の要求への即時応答](releases/2026-11-23-paused-wake.md)
 - [VDP DMA計測とメガCDの分割ディスク検証](releases/2026-11-23-vdp-dma-multipart.md)
+- [リセット中の Z80 のバス](releases/2026-12-11-z80-reset-busack.md)
 - [統合前の設計記録](docs/history/README.md)
