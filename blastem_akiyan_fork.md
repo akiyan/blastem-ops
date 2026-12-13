@@ -148,7 +148,7 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 
 ### 7. 単体 CLI でのヘッドレス録画・録音
 
-`blastem.c`、`render.h`、`render_sdl.c`、`png.c`、`png.h`、`sound_trace.c`、`sound_trace.h`、`ym2612.c`、`psg.c`、`tools/mux_capture.py`、`tools/record_stems.py`
+`blastem.c`、`render.h`、`render_sdl.c`、`png.c`、`png.h`、`sound_trace.c`、`sound_trace.h`、`ym2612.c`、`psg.c`、`ctrl_v2.c`、`ctrl_v2.h`、`tools/mux_capture.py`、`tools/record_stems.py`
 
 - `--record PREFIX FRAMES [--record-input FILE]` は、画面サーバー・音声デバイス・外部エンコーダーなしで APNG と WAV を出力する
 - 実時間待ちをせず、ゲーム内の時間を保ったまま収録する
@@ -166,6 +166,7 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 - JSON に、表示モードが同じ区間ごとの実表示領域（`active_areas`）を記録する
 - `tools/mux_capture.py` は、完了フラグ・全分割の decode フレーム数・音声の長さを確認し、正確なフレーム時間で MP4 に結合する。`--crop auto` は実表示領域から切り出し範囲を決める
 - `--record-mute` でチャンネル（FM1〜6、DAC、PSG トーン1〜3、ノイズ）を出力から外す。`--record-no-video` は音声と JSON だけを書く。`--record-sound-log` は YM2612・PSG への書き込みを1始まりのフレーム番号付きで記録する（DAC サンプルはフレームごとの件数）
+- `--record-memory SPACE:ADDR:LEN[,...]` は、指定した範囲のバイトを録画の各フレームの後に `PREFIX.memory.bin` へ指定の順で書く。空間は[フレームごとの値の記録](docs/features/frame-trace.md)と同じ（`ram`、`cram`、`vsram`、`vdp_reg`、`vram`、`z80_ram`）、最大16範囲。JSON の `memory` に範囲を記録する（2026-12-13。サウンドドライバーのチャンネルの状態を書き込みログと並べて録り、通しのレベルメーターを描くため）
 - `tools/record_stems.py` は、ステムごとに収録を繰り返して音源別の WAV、フレームごとの AC RMS・ピーク・DC、有音区間、ミックスとの差を出力する
 - 詳細: [ヘッドレス録画](docs/features/offline-recording.md)、[音源別の録音と書き込みログ](docs/features/audio-stems.md)
 
