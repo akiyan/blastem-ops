@@ -68,6 +68,27 @@ mkfifo .local/capture-demo/input.pipe
 - `PREFIX.json`: 完了フレーム数、映像寸法、正確なフレームレートの分子・分母、音声サンプル数、映像の分割数と分割フレーム数、正常完了フラグ、実表示領域（`active_areas`）
   - `active_areas` は、表示モード（H32/H40、V28/V30）が同じ区間ごとの `from`・`to`（1始まりのフレーム番号）と、320 幅の画像の中で実際にゲーム画面が描かれる矩形（`x`・`y`・`width`・`height`）
 
+### メモリーの記録（`--record-memory`）
+
+`--record-memory SPACE:ADDR:LEN[,SPACE:ADDR:LEN...]` を付けると、録画の各フレームの後（`--record-sound-log` のフレーム番号と同じ区切り）に、指定した範囲のバイトを指定の順で `PREFIX.memory.bin` へ書く。1フレームの大きさは範囲の長さの合計で、ファイルは `完了フレーム数 × 合計` バイトになる。各フレームの後に flush するので、`--record-follow` で入力を作っている側が途中のフレームを読める。
+
+| 空間 | 範囲 | 内容 |
+|---|---|---|
+| `ram` | `0xFF0000`〜`0xFFFFFF` | 68000 の work RAM |
+| `cram`・`vsram` | バイト位置 | VDP の色・縦スクロール |
+| `vdp_reg` | 0〜23 | VDP レジスター |
+| `vram` | `0x0000`〜`0xFFFF` | VRAM |
+| `z80_ram` | `0x0000`〜`0x1FFF` | Z80 RAM（サウンドドライバーの状態など） |
+
+範囲は最大16。範囲外・長さ0・知らない空間は起動時に失敗する。値の読み方は[フレームごとの値の記録](frame-trace.md)と同じで、エミュレーター内部の配列から読み、バスの副作用はない。JSON の `memory` に `space`・`address`・`length` の一覧を記録する（指定しなければ空の配列）。
+
+例：XGM2 ドライバーの PCM チャンネルの状態と PSG・YM2612 の書き込みを並べて録る。
+
+```sh
+blastem --record out/run 6000 --record-input in.txt --record-sound-log \
+  --record-memory z80_ram:0x100:16,z80_ram:0x1E0:24 ROM
+```
+
 既存ファイルは上書きしない。音声は1,024サンプル単位で同期的に混合するため、終了時に1ブロック未満の差と、VDP のフレーム出力位相の差が残る。音声を水増しせず、実際のサンプル数を記録する。PC の音声デバイスの速度調整やコールバックは使わない。
 
 ## MP4 への結合
@@ -108,6 +129,7 @@ python3 tools/mux_capture.py .local/capture-demo/run .local/capture-demo/playthr
 - A を押すと背景色が赤に変わり、PSG 音が鳴る。放すと無音に戻る
 - 同じ入力で、映像・音声ファイルの SHA-256 が一致する
 - 音声サンプル数と WAV ヘッダーが一致し、映像との長さの差が 40 ms 未満
+- `--record-memory` で fixture の `fixture_magic`・`fixture_frame_counter`・`fixture_input_state`、Z80 のループが増やす `0x1000`、VDP レジスター7を120フレーム記録する。ファイルが 120 × 14 バイトで、カウンターが1フレームに1ずつ増え、A を押した31〜60フレームだけ入力の bit 6 が立つ。不正な指定と `--record` なしの指定は失敗する
 - 1,801フレームを 1,800+1 に分割し、両ファイルの全 PNG chunk CRC と decode フレーム数を確認する。分割した録画の MP4 結合も確認する
 - 既存ファイルを上書きせず、順序が不正な入力を実行前に拒否する
 - 少しずつ書いたパイプ・標準入力からの録画が、ファイル入力の録画と一致する。不正な列と途中で閉じた列を拒否する
