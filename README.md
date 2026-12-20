@@ -43,6 +43,7 @@ MCP ホストには `mcp/blastem-mcp` を stdio サーバーとして登録す�
 - [メガCDのヘッドレス録画](releases/2026-11-23-sega-cd-recording.md)
 - [停止中の要求への即時応答](releases/2026-11-23-paused-wake.md)
 - [録画の各フレームのメモリーの記録](releases/2026-12-13-record-memory.md)
+- [録画のメモリーの記録で、CRAM・VSRAM の偶数の長さの範囲を受け付ける](releases/2026-12-20-record-memory-word-ranges.md)
 - [統合前の設計記録](docs/history/README.md)
 
 ## 公開する情報

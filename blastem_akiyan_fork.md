@@ -166,7 +166,7 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 - JSON に、表示モードが同じ区間ごとの実表示領域（`active_areas`）を記録する
 - `tools/mux_capture.py` は、完了フラグ・全分割の decode フレーム数・音声の長さを確認し、正確なフレーム時間で MP4 に結合する。`--crop auto` は実表示領域から切り出し範囲を決める
 - `--record-mute` でチャンネル（FM1〜6、DAC、PSG トーン1〜3、ノイズ）を出力から外す。`--record-no-video` は音声と JSON だけを書く。`--record-sound-log` は YM2612・PSG への書き込みを1始まりのフレーム番号付きで記録する（DAC サンプルはフレームごとの件数）
-- `--record-memory SPACE:ADDR:LEN[,...]` は、指定した範囲のバイトを録画の各フレームの後に `PREFIX.memory.bin` へ指定の順で書く。空間は[フレームごとの値の記録](docs/features/frame-trace.md)と同じ（`ram`、`cram`、`vsram`、`vdp_reg`、`vram`、`z80_ram`）、最大16範囲。JSON の `memory` に範囲を記録する（2026-12-13。サウンドドライバーのチャンネルの状態を書き込みログと並べて録り、通しのレベルメーターを描くため）
+- `--record-memory SPACE:ADDR:LEN[,...]` は、指定した範囲のバイトを録画の各フレームの後に `PREFIX.memory.bin` へ指定の順で書く。空間は[フレームごとの値の記録](docs/features/frame-trace.md)と同じ（`ram`、`cram`、`vsram`、`vdp_reg`、`vram`、`z80_ram`）、最大16範囲。JSON の `memory` に範囲を記録する（2026-12-13。サウンドドライバーのチャンネルの状態を書き込みログと並べて録り、通しのレベルメーターを描くため）。範囲は空間の中に収め、`cram`・`vsram` は偶数のバイト位置から始める（2026-12-20。偶数の長さの `cram`・`vsram` の範囲を拒んでいたのを直した）
 - `tools/record_stems.py` は、ステムごとに収録を繰り返して音源別の WAV、フレームごとの AC RMS・ピーク・DC、有音区間、ミックスとの差を出力する
 - 詳細: [ヘッドレス録画](docs/features/offline-recording.md)、[音源別の録音と書き込みログ](docs/features/audio-stems.md)
 
@@ -325,4 +325,5 @@ Unix での GDB の localhost TCP 接続は ulalume 版で追加されました�
 - [停止中の要求への即時応答](releases/2026-11-23-paused-wake.md)
 - [VDP DMA計測とメガCDの分割ディスク検証](releases/2026-11-23-vdp-dma-multipart.md)
 - [リセット中の Z80 のバス](releases/2026-12-11-z80-reset-busack.md)
+- [録画の各フレームのメモリーの記録](releases/2026-12-13-record-memory.md)、[CRAM・VSRAM の偶数の長さの範囲](releases/2026-12-20-record-memory-word-ranges.md)
 - [統合前の設計記録](docs/history/README.md)
